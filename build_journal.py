@@ -90,7 +90,7 @@ def build():
             "body": html_body,
         })
 
-    entries.sort(key=lambda e: e["date"], reverse=True)
+    entries.sort(key=lambda e: e["date"])
 
     nav_tabs = []
     pages_html = []
