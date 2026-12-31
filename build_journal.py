@@ -60,6 +60,21 @@ def month_grouping(entries):
         groups.setdefault(key, []).append(e)
     return groups
 
+
+def trip_grouping(entries):
+    # Group entries under their trip (frontmatter `trip:`), in the order
+    # trips first appear; entries without a trip fall back to their month.
+    # Returns a list of (group_label, [entries]) preserving chronology.
+    groups = []
+    by_label = {}
+    for e in entries:
+        label = e.get("trip") or e["date"].strftime("%B %Y")
+        if label not in by_label:
+            by_label[label] = []
+            groups.append((label, by_label[label]))
+        by_label[label].append(e)
+    return groups
+
 def build():
     if SITE.exists():
         shutil.rmtree(SITE)
@@ -87,6 +102,7 @@ def build():
             "title": title,
             "date": date,
             "tags": tags,
+            "trip": (post.get("trip") or "").strip(),
             "body": html_body,
         })
 
@@ -94,9 +110,9 @@ def build():
 
     nav_tabs = []
     pages_html = []
-    groups = month_grouping(entries)
-    for month, group_entries in groups.items():
-        nav_tabs.append(f'<div class="tab-month">{month}</div>')
+    groups = trip_grouping(entries)
+    for group_label, group_entries in groups:
+        nav_tabs.append(f'<div class="tab-month">{group_label}</div>')
         for e in group_entries:
             nav_tabs.append(
                 f'<a class="tab-entry" href="#{e["slug"]}">'
